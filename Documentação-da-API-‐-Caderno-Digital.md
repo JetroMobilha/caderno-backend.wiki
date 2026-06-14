@@ -79,7 +79,8 @@ Em TODOS os pedidos (exceto Registo, Login e Webhooks), o Flutter deve enviar es
   "title": "Mecânica",
   "cover_type": "premium",
   "color": "#111111",
-  "cover_image": "[https://meusite.com/imagem-fisica.png](https://meusite.com/imagem-fisica.png)"
+  "cover_image": "[https://meusite.com/imagem-fisica.png](https://meusite.com/imagem-fisica.png)",
+"line_type": "grid"
 }
 ```
 *(Nota: Os campos `color` e `cover_image` são opcionais).*
