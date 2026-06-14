@@ -29,6 +29,7 @@ Em TODOS os pedidos (exceto Registo, Login e Webhooks), o Flutter deve enviar es
 ### Iniciar Sessão (Login)
 * **Método:** `POST`
 * **Endpoint:** `/login`
+* **⚠️ Segurança (Anti-Ataques):** Existe um limite de 5 tentativas de login por minuto para o mesmo dispositivo. Se exceder, a API devolve um **Erro 429**.
 * **Corpo (JSON):**
 ```json
 {
@@ -80,12 +81,22 @@ Em TODOS os pedidos (exceto Registo, Login e Webhooks), o Flutter deve enviar es
 }
 ```
 
+### Apagar Caderno (Mover para a Lixeira)
+* **Método:** `DELETE`
+* **Endpoint:** `/subjects/{subject_id}/notebooks/{notebook_id}` *(Requer Token)*
+* **Nota:** O sistema utiliza `Soft Deletes`. O caderno desaparece das listagens, mas pode ser recuperado mais tarde.
+
 <br>
 
-## ✍️ 4. Motor de Desenho (Sincronização)
+## ✍️ 4. Páginas e Motor de Desenho
+
+### Listar Páginas de um Caderno (Paginado)
+* **Método:** `GET`
+* **Endpoint:** `/notebooks/{notebook_id}/pages` *(Requer Token)*
+* **Resposta Esperada:** Para poupar dados móveis, a API devolve o JSON estruturado com **paginação** (20 páginas por pedido). O Flutter deve procurar a lista de páginas dentro da propriedade `"data"`.
 
 ### Guardar/Sincronizar Traços numa Página
-Este endpoint cria a página se não existir, ou atualiza se já existir.
+Este endpoint cria a página se não existir, ou atualiza se já existir (Upsert).
 * **Método:** `POST`
 * **Endpoint:** `/notebooks/{notebook_id}/pages` *(Requer Token)*
 * **Corpo (JSON):**
