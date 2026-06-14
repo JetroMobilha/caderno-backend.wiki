@@ -52,15 +52,16 @@ Em TODOS os pedidos (exceto Registo, Login e Webhooks), o Flutter deve enviar es
 * **Endpoint:** `/subjects` *(Requer Token)*
 
 ### Criar Disciplina
-* **Método:** `POST`
-* **Endpoint:** `/subjects` *(Requer Token)*
+* **Endpoint:** `/subjects`
 * **Corpo (JSON):**
 ```json
 {
   "name": "Física",
-  "color": "#0000FF" 
+  "color": "#0000FF",
+  "icon": "science_icon" 
 }
 ```
+*(Nota: O campo `icon` é opcional).*
 
 <br>
 
@@ -71,15 +72,17 @@ Em TODOS os pedidos (exceto Registo, Login e Webhooks), o Flutter deve enviar es
 * **Endpoint:** `/subjects/{subject_id}/notebooks` *(Requer Token)*
 
 ### Criar Caderno
-* **Método:** `POST`
-* **Endpoint:** `/subjects/{subject_id}/notebooks` *(Requer Token)*
+* **Endpoint:** `/subjects/{subject_id}/notebooks`
 * **Corpo (JSON):**
 ```json
 {
   "title": "Mecânica",
-  "cover_type": "basic"
+  "cover_type": "premium",
+  "color": "#111111",
+  "cover_image": "[https://meusite.com/imagem-fisica.png](https://meusite.com/imagem-fisica.png)"
 }
 ```
+*(Nota: Os campos `color` e `cover_image` são opcionais).*
 
 ### Apagar Caderno (Mover para a Lixeira)
 * **Método:** `DELETE`
@@ -95,21 +98,17 @@ Em TODOS os pedidos (exceto Registo, Login e Webhooks), o Flutter deve enviar es
 * **Endpoint:** `/notebooks/{notebook_id}/pages` *(Requer Token)*
 * **Resposta Esperada:** Para poupar dados móveis, a API devolve o JSON estruturado com **paginação** (20 páginas por pedido). O Flutter deve procurar a lista de páginas dentro da propriedade `"data"`.
 
-### Guardar/Sincronizar Traços numa Página
-Este endpoint cria a página se não existir, ou atualiza se já existir (Upsert).
-* **Método:** `POST`
-* **Endpoint:** `/notebooks/{notebook_id}/pages` *(Requer Token)*
+### Guardar Página (Sincronização)
+* **Endpoint:** `/notebooks/{notebook_id}/pages`
 * **Corpo (JSON):**
 ```json
 {
   "page_number": 1,
+  "header_data": {"title": "Resumo de Cinemática", "date": "14-06-2026"},
   "stroke_data": [
-    {
-      "color": "#FF0000",
-      "thickness": 4.5,
-      "points": [{"x": 10.5, "y": 20.1}, {"x": 12.3, "y": 25.8}]
-    }
-  ]
+    {"color": "#FF0000", "thickness": 4.5, "points": [{"x": 10.5, "y": 20.1}]}
+  ],
+  "footer_data": {"page_text": "Página 1"}
 }
 ```
 
