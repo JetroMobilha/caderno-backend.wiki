@@ -150,24 +150,27 @@ Em TODOS os pedidos (exceto Registo, Login e Webhooks), o Flutter deve enviar es
 
 ## 📞 7. Áudio e Tempo Real (WebRTC)
 
-O nosso backend atua como **Servidor de Sinalização (Signaling Server)**. O áudio viaja P2P (de telemóvel para telemóvel), mas o Flutter usa este endpoint para trocar as chaves de ligação (`SDP Offers/Answers` e `ICE Candidates`).
+O nosso sistema suporta duas infraestruturas de WebSockets através do protocolo Pusher. A lógica de código no Flutter é exatamente a mesma, mudando apenas as credenciais de ligação.
 
-### Enviar Sinal WebRTC (Handshake)
-* **Método:** `POST`
-* **Endpoint:** `/notebooks/{notebook_id}/webrtc/signal` *(Requer Token)*
-* **Corpo (JSON):**
-```json
-{
-  "type": "offer",
-  "payload": "v=0\\r\\no=alice 2890844526 2890844526 IN IP4 host.anywhere.com...",
-  "receiver_id": 2 
-}
-```
-*(Nota: O campo `receiver_id` é opcional, usado se quiseres direcionar o sinal apenas para um colega específico na sala).*
+### 🔌 Configuração do Cliente Flutter (Laravel Echo / Pusher Client)
 
-### 📡 Escutar WebSockets
-O Flutter deve conectar-se ao **Laravel Echo / Reverb** e subscrever o Canal de Presença: `PresenceChannel('notebook.{id}')`. 
-Lá dentro, deve ouvir o evento chamado `.webrtc.signal`.
+#### 🏠 Ambiente de Teste Atual (Via Nuvem do Pusher)
+Para testar agora com o Jetro, configura o teu plugin do Pusher no Flutter com estes dados:
+* **App Key:** `COPIA_A_KEY_DO_PUSHER_QUE_O_JETRO_TE_PASSAR`
+* **Cluster:** `eu`
+* **Encrypted:** `true`
+
+#### 🚀 Ambiente de Produção Futuro (Via Nosso Servidor - Laravel Reverb)
+No dia do lançamento, quando o servidor estiver online, mudaremos para o nosso próprio servidor ilimitado. Só precisarás de alterar o teu cliente para apontar para o nosso domínio:
+* **App Key:** `chave_secreta_reverb_producao`
+* **Custom Host:** `api.teusite.com`
+* **Port:** `443`
+* **TLS (HTTPS/WSS):** `true`
+
+### 📡 Canais de Escuta (Tempo Real)
+1. Subscreve o Canal de Presença Privado: `presence-notebook.{notebook_id}`
+2. Escuta o evento: `webrtc.signal` (Para receber chaves WebRTC)
+3. Pedido de envio de sinal via API REST: `POST /api/notebooks/{notebook_id}/webrtc/signal`
 
 ### Webhook de Confirmação (Uso da Proxypay/Agregador)
 * **Método:** `POST`
