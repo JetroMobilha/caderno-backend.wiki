@@ -148,6 +148,27 @@ Em TODOS os pedidos (exceto Registo, Login e Webhooks), o Flutter deve enviar es
 }
 ```
 
+## 📞 7. Áudio e Tempo Real (WebRTC)
+
+O nosso backend atua como **Servidor de Sinalização (Signaling Server)**. O áudio viaja P2P (de telemóvel para telemóvel), mas o Flutter usa este endpoint para trocar as chaves de ligação (`SDP Offers/Answers` e `ICE Candidates`).
+
+### Enviar Sinal WebRTC (Handshake)
+* **Método:** `POST`
+* **Endpoint:** `/notebooks/{notebook_id}/webrtc/signal` *(Requer Token)*
+* **Corpo (JSON):**
+```json
+{
+  "type": "offer",
+  "payload": "v=0\\r\\no=alice 2890844526 2890844526 IN IP4 host.anywhere.com...",
+  "receiver_id": 2 
+}
+```
+*(Nota: O campo `receiver_id` é opcional, usado se quiseres direcionar o sinal apenas para um colega específico na sala).*
+
+### 📡 Escutar WebSockets
+O Flutter deve conectar-se ao **Laravel Echo / Reverb** e subscrever o Canal de Presença: `PresenceChannel('notebook.{id}')`. 
+Lá dentro, deve ouvir o evento chamado `.webrtc.signal`.
+
 ### Webhook de Confirmação (Uso da Proxypay/Agregador)
 * **Método:** `POST`
 * **Endpoint:** `/webhooks/payment-confirmation` *(Público)*
