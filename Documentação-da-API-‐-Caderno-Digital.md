@@ -33,11 +33,39 @@ Em TODOS os pedidos (exceto Registo, Login e Webhooks), o Flutter deve enviar es
 * **Corpo (JSON):**
 ```json
 {
-  "email": "estudante@email.com",
+  "login_id": "estudante@email.com",
   "password": "senha_segura"
 }
 ```
+
+*(Nota: O campo `login_id` pode receber um e-mail ex: `jetro@email.com` ou um número de telemóvel).*
+
 * **Resposta Esperada:** Guarda o `token` devolvido para usar nas outras rotas!
+
+### 🔑 Esqueci a Palavra-passe (Pedir Código)
+O utilizador insere o e-mail no ecrã de login.
+* **Método:** `POST`
+* **Endpoint:** `/forgot-password`
+* **Corpo (JSON):**
+```json
+{
+  "email": "jetro@email.com"
+}
+```
+
+### 🔓 Redefinir a Palavra-passe (Submeter Código)
+O Flutter deve mostrar um ecrã para inserir os 6 dígitos e a nova senha.
+* **Método:** `POST`
+* **Endpoint:** `/reset-password`
+* **Corpo (JSON):**
+```json
+{
+  "email": "jetro@email.com",
+  "code": "482019",
+  "password": "nova_senha_secreta",
+  "password_confirmation": "nova_senha_secreta"
+}
+```
 
 ### Terminar Sessão (Logout)
 * **Método:** `POST`
@@ -85,9 +113,18 @@ Em TODOS os pedidos (exceto Registo, Login e Webhooks), o Flutter deve enviar es
 ```
 *(Nota: Os campos `color` e `cover_image` são opcionais).*
 
-### Apagar Caderno (Mover para a Lixeira)
+### 🗑️ Apagar Caderno (Soft Delete)
+Remove o caderno da listagem principal (vai para a lixeira virtual).
 * **Método:** `DELETE`
-* **Endpoint:** `/subjects/{subject_id}/notebooks/{notebook_id}` *(Requer Token)*
+* **Endpoint:** `/notebooks/{notebook_id}`
+* **Headers:** `Authorization: Bearer {token}`
+* **Resposta de Sucesso (200 OK):**
+```json
+{
+  "message": "Caderno movido para a lixeira."
+}
+```
+*(Nota: Já não é necessário enviar o subject_id no URL).*
 * **Nota:** O sistema utiliza `Soft Deletes`. O caderno desaparece das listagens, mas pode ser recuperado mais tarde.
 
 <br>
