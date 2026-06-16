@@ -169,21 +169,45 @@ Remove o caderno da listagem principal (vai para a lixeira virtual).
 <br>
 
 ## 💰 6. Pagamentos (Plano Pro via Multicaixa)
+Como o pagamento por Multicaixa não é instantâneo, o fluxo funciona em duas fases. Primeiro, o Flutter pede a referência. Segundo, quando o utilizador paga no Multicaixa, a Proxypay avisa o nosso servidor de forma invisível.
 
-### Gerar Referência Multicaixa
+**Fase 1: Gerar a Referência (O que o Flutter faz)**
 * **Método:** `POST`
-* **Endpoint:** `/pay/multicaixa` *(Requer Token)*
-* **Resposta Esperada:**
+* **Endpoint:** `/pay/multicaixa`
+* **Headers:** `Authorization: Bearer {token}`
+* **Resposta Esperada (200 OK):**
 ```json
 {
   "message": "Referência gerada com sucesso.",
   "payment_details": {
     "entidade": "12345",
     "referencia": "123456789",
-    "montante": "2500.00"
+    "montante": "2500.00",
+    "expira_em": "19/06/2026 07:00"
   }
 }
 ```
+*(Nota para o Frontend: Exibir estes dados no ecrã e avisar o utilizador que, após o pagamento, a conta será atualizada automaticamente).*
+
+**Fase 2: Confirmação de Pagamento (O que a Proxypay faz)**
+* **Método:** `POST`
+* **Endpoint:** `/webhooks/payment-confirmation`
+* **Headers:** `X-Signature` (Assinatura de segurança HMAC-SHA256)
+* **Corpo recebido da Proxypay (Exemplo):**
+```json
+{
+  "reference": {
+    "number": "123456789",
+    "custom_fields": {
+      "payment_id": "1",
+      "user_email": "estudante@email.com"
+    }
+  }
+}
+```
+**O que acontece no Servidor:** 1. O Laravel valida a assinatura digital para evitar fraudes.
+2. Marca o pagamento como `completed`.
+3. Adiciona automaticamente **30 dias** de acesso ao Plano Pro (`pro_expires_at`) na conta do utilizador. O Flutter pode verificar se o utilizador é Pro lendo o objeto do utilizador no login ou na rota `/user`.
 
 ## 📞 7. Áudio e Tempo Real (WebRTC)
 
